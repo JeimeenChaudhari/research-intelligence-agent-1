@@ -2,8 +2,8 @@
 # Research Intelligence Agent
 
 **Last updated:** 2026-11-27  
-**Current phase:** Phase 10 — Synthesis & Contradiction Analysis  
-**Overall status:** 🟢 Phase 10 Complete — Awaiting Phase 10 Approval Gate
+**Current phase:** Phase 11 — Citation Verification & Report Generation  
+**Overall status:** 🟢 Phase 11 Complete — Awaiting Phase 11 Approval Gate
 
 ---
 
@@ -21,8 +21,8 @@
 | Phase 7 — Evidence Extraction | ✅ Approved | 2026-11-27 |
 | Phase 8 — Coverage Evaluation | ✅ Approved | 2026-11-27 |
 | Phase 9 — LangGraph Agent | ✅ Approved | 2026-11-27 |
-| Phase 10 — Synthesis & Contradictions | 🟢 Complete (Awaiting Approval) | 2026-11-27 |
-| Phase 11 — Citations & Reports | ⏳ Not Started | — |
+| Phase 10 — Synthesis & Contradictions | ✅ Approved | 2026-11-27 |
+| Phase 11 — Citations & Reports | 🟢 Complete (Awaiting Approval) | 2026-11-27 |
 | Phase 12 — Frontend | ⏳ Not Started | — |
 | Phase 13 — Full-Stack Integration | ⏳ Not Started | — |
 | Phase 14 — Evaluation & Deployment | ⏳ Not Started | — |
@@ -118,13 +118,23 @@
 
 ---
 
+## Current Implementation (Phase 11)
+
+- Citation & report schemas (`backend/app/schemas/report.py`).
+- 6-stage `CitationVerifier` (`backend/app/citations/verifier.py`) checking DOI format, dataset existence, best-effort Crossref resolution, metadata consistency, evidence linkage, and honest status (`verified`, `partially_supported`, `unverified`, `unsupported`, `invalid`).
+- `ReportGenerator` (`backend/app/reports/generator.py`) assembling narrative sections via `LLMClient` with deterministic references mapped to dataset sources and mandatory disclosures (abstract-only, stop reason, unverified citations).
+- `ReportRepository` (`backend/app/repositories/report_repository.py`) persisting `CitationCheck` and `Report` rows.
+- Wired `CitationVerifier` & `ReportGenerator` into `StateGraph` (`graph.py`) and added `GET /evidence` and `GET /report` (`200` / `404` / `409`).
+
+---
+
 ## Tests Executed & Actual Results
 
 - `uv run ruff check app/ tests/ migrations/` → **All checks passed**
-- `uv run pytest tests/ -v --cov=app` → **76 passed** (including 4 Phase 10 tests in `tests/test_synthesis.py`)
+- `uv run pytest tests/ -v --cov=app` → **79 passed** (including 3 Phase 11 tests in `tests/test_citations_and_reports.py`)
 
 ---
 
 ## Blockers / Pending User Action
 
-- None. **Awaiting user approval for Phase 10** before starting **Phase 11 — Citation Verification & Report Generation**.
+- None. **Awaiting user approval for Phase 11** before starting **Phase 12 — Frontend**.

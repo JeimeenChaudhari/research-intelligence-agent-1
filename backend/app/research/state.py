@@ -5,6 +5,7 @@ from typing import Any, TypedDict
 from app.schemas.evaluation import CoverageEvaluation, ResearchGap
 from app.schemas.evidence import ExtractedEvidence
 from app.schemas.planner import ResearchPlanOutput
+from app.schemas.report import CitationCheckResult, CitationSummary, ResearchReportOutput
 from app.schemas.retrieval import PlannedSearchQuery, QueryExecutionResult, RankedSource
 from app.schemas.synthesis import DetectedContradiction, SynthesizedClaim
 from app.sources.base import NormalizedSource
@@ -43,6 +44,9 @@ class ResearchState(TypedDict, total=False):
     claims: list[SynthesizedClaim]
     consensus_findings: list[str]
     contradictions: list[DetectedContradiction]
+    citation_checks: list[CitationCheckResult]
+    citation_summary: CitationSummary | None
+    report: ResearchReportOutput | None
     synthesis_completed: bool
     report_data: dict[str, Any] | None
 

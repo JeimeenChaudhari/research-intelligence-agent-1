@@ -22,10 +22,10 @@ An autonomous AI research assistant that:
 
 ## Current Status
 
-**Phase 10 — SYNTHESIS & CONTRADICTION ANALYSIS (COMPLETE — AWAITING APPROVAL)**
+**Phase 11 — CITATION VERIFICATION & REPORT GENERATION (COMPLETE — AWAITING APPROVAL)**
 
-`EvidenceSynthesizer` (strict evidence-key provenance check), `ContradictionAnalyzer` (pair deduplication), `SynthesisRepository`, `GET /plan`, `GET /sources`, `GET /sources/{id}`, and 4 Phase 10 tests are implemented and passing (76 total tests passing).  
-**Do not start Phase 11 until Phase 10 is approved by the user.**
+6-stage `CitationVerifier` (dataset + Crossref best-effort), `ReportGenerator` (deterministic references + mandatory disclosures), `ReportRepository`, `GET /evidence`, `GET /report`, and 3 Phase 11 tests are implemented and passing (79 total tests passing).  
+**Do not start Phase 12 until Phase 11 is approved by the user.**
 
 ---
 
