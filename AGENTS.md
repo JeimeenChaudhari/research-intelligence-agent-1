@@ -22,10 +22,10 @@ An autonomous AI research assistant that:
 
 ## Current Status
 
-**Phase 9 — LANGGRAPH AGENT (COMPLETE — AWAITING APPROVAL)**
+**Phase 10 — SYNTHESIS & CONTRADICTION ANALYSIS (COMPLETE — AWAITING APPROVAL)**
 
-Single LangGraph `StateGraph` (`ResearchState`, deterministic `route_research_decision`, iterative gap loop, `MemorySaver` checkpointing), `run_research_workflow()`, `GET /progress`, `POST /cancel`, and 5 Phase 9 tests are implemented and passing (72 total tests passing).  
-**Do not start Phase 10 until Phase 9 is approved by the user.**
+`EvidenceSynthesizer` (strict evidence-key provenance check), `ContradictionAnalyzer` (pair deduplication), `SynthesisRepository`, `GET /plan`, `GET /sources`, `GET /sources/{id}`, and 4 Phase 10 tests are implemented and passing (76 total tests passing).  
+**Do not start Phase 11 until Phase 10 is approved by the user.**
 
 ---
 

@@ -8,7 +8,9 @@ import structlog
 from langgraph.graph import END, START, StateGraph
 
 from app.evaluation.coverage import evaluate_coverage
+from app.research.nodes.contradiction_analyzer import ContradictionAnalyzer
 from app.research.nodes.evidence_extractor import EvidenceExtractor
+from app.research.nodes.evidence_synthesizer import EvidenceSynthesizer
 from app.research.nodes.gap_analyzer import GapAnalyzer
 from app.research.nodes.planner import ResearchPlanner
 from app.research.nodes.query_generator import QueryGenerator
@@ -37,6 +39,8 @@ class ResearchGraphDeps:
     evidence_extractor: EvidenceExtractor
     gap_analyzer: GapAnalyzer
     source_clients: dict[str, BaseSourceClient]
+    evidence_synthesizer: EvidenceSynthesizer | None = None
+    contradiction_analyzer: ContradictionAnalyzer | None = None
 
 
 def _parse_iso_date(value: str | None) -> date | None:
@@ -244,13 +248,42 @@ def build_research_graph(
         }
 
     async def synthesize_node(state: ResearchState) -> dict[str, Any]:
-        """Synthesis entry node (extended with full synthesis & report in Phases 10-11)."""
+        """Synthesize claims and detect contradictions from extracted evidence."""
         completed = list(state.get("nodes_completed", []))
+        tokens = state.get("total_tokens", 0)
+        claims = list(state.get("claims", []))
+        consensus = list(state.get("consensus_findings", []))
+        contradictions = list(state.get("contradictions", []))
+
+        if deps.evidence_synthesizer is not None:
+            syn_out, syn_usage = await deps.evidence_synthesizer.synthesize(
+                main_question=state["question"],
+                subquestions=state.get("subquestions", []),
+                evidence_items=state.get("evidence_items", []),
+            )
+            claims = syn_out.claims
+            consensus = syn_out.consensus_findings
+            if syn_usage is not None:
+                tokens += syn_usage.total_tokens
+
+        if deps.contradiction_analyzer is not None:
+            found_contradictions, con_usage = await deps.contradiction_analyzer.analyze(
+                main_question=state["question"],
+                evidence_items=state.get("evidence_items", []),
+            )
+            contradictions = found_contradictions
+            if con_usage is not None:
+                tokens += con_usage.total_tokens
+
         completed.append("synthesize")
         return {
+            "claims": claims,
+            "consensus_findings": consensus,
+            "contradictions": contradictions,
             "synthesis_completed": True,
             "current_node": "synthesize",
             "nodes_completed": completed,
+            "total_tokens": tokens,
         }
 
     async def completion_handler_node(state: ResearchState) -> dict[str, Any]:

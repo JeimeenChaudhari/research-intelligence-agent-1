@@ -2,8 +2,8 @@
 # Research Intelligence Agent
 
 **Last updated:** 2026-11-27  
-**Current phase:** Phase 9 — LangGraph Agent  
-**Overall status:** 🟢 Phase 9 Complete — Awaiting Phase 9 Approval Gate
+**Current phase:** Phase 10 — Synthesis & Contradiction Analysis  
+**Overall status:** 🟢 Phase 10 Complete — Awaiting Phase 10 Approval Gate
 
 ---
 
@@ -20,8 +20,8 @@
 | Phase 6 — Retrieval & Ranking | ✅ Approved | 2026-11-27 |
 | Phase 7 — Evidence Extraction | ✅ Approved | 2026-11-27 |
 | Phase 8 — Coverage Evaluation | ✅ Approved | 2026-11-27 |
-| Phase 9 — LangGraph Agent | 🟢 Complete (Awaiting Approval) | 2026-11-27 |
-| Phase 10 — Synthesis & Contradictions | ⏳ Not Started | — |
+| Phase 9 — LangGraph Agent | ✅ Approved | 2026-11-27 |
+| Phase 10 — Synthesis & Contradictions | 🟢 Complete (Awaiting Approval) | 2026-11-27 |
 | Phase 11 — Citations & Reports | ⏳ Not Started | — |
 | Phase 12 — Frontend | ⏳ Not Started | — |
 | Phase 13 — Full-Stack Integration | ⏳ Not Started | — |
@@ -108,13 +108,23 @@
 
 ---
 
+## Current Implementation (Phase 10)
+
+- Synthesis & contradiction schemas (`backend/app/schemas/synthesis.py`): `SynthesizedClaim`, `SynthesisOutput`, `DetectedContradiction`, and `ContradictionAnalysisOutput`.
+- `EvidenceSynthesizer` (`backend/app/research/nodes/evidence_synthesizer.py`) generating grounded claims and rejecting hallucinated evidence keys (`LLMOutputError`).
+- `ContradictionAnalyzer` (`backend/app/research/nodes/contradiction_analyzer.py`) distinguishing `direct`, `partial`, `methodological`, and `metric_difference` disagreements and deduplicating pairs.
+- `SynthesisRepository` (`backend/app/repositories/synthesis_repository.py`) persisting `Claim`, `ClaimEvidence`, and `Contradiction` (enforcing `evidence_a_id < evidence_b_id`).
+- Wired `EvidenceSynthesizer` & `ContradictionAnalyzer` into `StateGraph` (`graph.py`) and added `GET /plan`, `GET /sources`, and `GET /sources/{source_id}` endpoints.
+
+---
+
 ## Tests Executed & Actual Results
 
 - `uv run ruff check app/ tests/ migrations/` → **All checks passed**
-- `uv run pytest tests/ -v --cov=app` → **72 passed** (including 5 Phase 9 LangGraph & API tests in `tests/test_graph.py`)
+- `uv run pytest tests/ -v --cov=app` → **76 passed** (including 4 Phase 10 tests in `tests/test_synthesis.py`)
 
 ---
 
 ## Blockers / Pending User Action
 
-- None. **Awaiting user approval for Phase 9** before starting **Phase 10 — Synthesis & Contradiction Analysis**.
+- None. **Awaiting user approval for Phase 10** before starting **Phase 11 — Citation Verification & Report Generation**.

@@ -103,3 +103,64 @@ class ResearchCancelResponse(BaseModel):
     session_id: UUID
     status: str
     message: str
+
+
+class SubquestionResponse(BaseModel):
+    """Subquestion item returned by GET /api/v1/research/{session_id}/plan."""
+
+    id: UUID
+    question_text: str
+    order_index: int
+    is_covered: bool
+    evidence_count: int
+    coverage_notes: str | None = None
+
+
+class ResearchPlanResponse(BaseModel):
+    """Response payload for GET /api/v1/research/{session_id}/plan."""
+
+    plan_id: UUID
+    session_id: UUID
+    main_question: str
+    research_objectives: list[str]
+    scope: str | None = None
+    comparison_dimensions: list[str] = Field(default_factory=list)
+    research_strategy: str | None = None
+    potential_gaps: list[str] = Field(default_factory=list)
+    subquestions: list[SubquestionResponse] = Field(default_factory=list)
+
+
+class SourceSummaryResponse(BaseModel):
+    """Summary source item returned by GET /api/v1/research/{session_id}/sources."""
+
+    source_id: UUID
+    title: str
+    authors: list[dict[str, str | None]] = Field(default_factory=list)
+    publication_year: int | None = None
+    doi: str | None = None
+    venue: str | None = None
+    url: str | None = None
+    citation_count: int | None = None
+    publication_type: str | None = None
+    relevance_score: float | None = None
+    has_abstract: bool
+    primary_provider: str | None = None
+    providers: list[str] = Field(default_factory=list)
+
+
+class SourceListResponse(BaseModel):
+    """Paginated response for GET /api/v1/research/{session_id}/sources."""
+
+    items: list[SourceSummaryResponse]
+    total: int
+    page: int
+    page_size: int
+
+
+class SourceDetailResponse(SourceSummaryResponse):
+    """Detailed source payload for GET /api/v1/research/{session_id}/sources/{source_id}."""
+
+    session_id: UUID
+    abstract: str | None = None
+    relevance_factors: dict[str, float] | None = None
+    metadata_completeness: float | None = None

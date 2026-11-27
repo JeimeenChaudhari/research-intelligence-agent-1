@@ -6,6 +6,7 @@ from app.schemas.evaluation import CoverageEvaluation, ResearchGap
 from app.schemas.evidence import ExtractedEvidence
 from app.schemas.planner import ResearchPlanOutput
 from app.schemas.retrieval import PlannedSearchQuery, QueryExecutionResult, RankedSource
+from app.schemas.synthesis import DetectedContradiction, SynthesizedClaim
 from app.sources.base import NormalizedSource
 
 
@@ -38,7 +39,10 @@ class ResearchState(TypedDict, total=False):
     coverage_score: float
     identified_gaps: list[ResearchGap]
 
-    # Synthesis & report placeholders (populated in Phases 10-11)
+    # Synthesis & report
+    claims: list[SynthesizedClaim]
+    consensus_findings: list[str]
+    contradictions: list[DetectedContradiction]
     synthesis_completed: bool
     report_data: dict[str, Any] | None
 
