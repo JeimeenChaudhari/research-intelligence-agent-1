@@ -2,8 +2,8 @@
 # Research Intelligence Agent
 
 **Last updated:** 2026-11-27  
-**Current phase:** Phase 11 — Citation Verification & Report Generation  
-**Overall status:** 🟢 Phase 11 Complete — Awaiting Phase 11 Approval Gate
+**Current phase:** Phase 12 — Frontend  
+**Overall status:** 🟢 Phase 12 Complete — Awaiting Phase 12 Approval Gate
 
 ---
 
@@ -22,8 +22,8 @@
 | Phase 8 — Coverage Evaluation | ✅ Approved | 2026-11-27 |
 | Phase 9 — LangGraph Agent | ✅ Approved | 2026-11-27 |
 | Phase 10 — Synthesis & Contradictions | ✅ Approved | 2026-11-27 |
-| Phase 11 — Citations & Reports | 🟢 Complete (Awaiting Approval) | 2026-11-27 |
-| Phase 12 — Frontend | ⏳ Not Started | — |
+| Phase 11 — Citations & Reports | ✅ Approved | 2026-11-27 |
+| Phase 12 — Frontend | 🟢 Complete (Awaiting Approval) | 2026-11-27 |
 | Phase 13 — Full-Stack Integration | ⏳ Not Started | — |
 | Phase 14 — Evaluation & Deployment | ⏳ Not Started | — |
 
@@ -128,13 +128,21 @@
 
 ---
 
+## Current Implementation (Phase 12)
+
+- Next.js 16 + TypeScript + Tailwind CSS research workspace (`frontend/`).
+- Typed API contracts (`frontend/src/types/api.ts`), fetch client with RFC 7807 error parsing (`frontend/src/lib/api.ts`), and clearly separated preview mock data (`frontend/src/lib/mock-data.ts`).
+- All 6 workspace pages: Landing/Submit (`/`), Research Progress (`/research/[sessionId]`), Report Viewer (`/research/[sessionId]/report`), Evidence Explorer (`/research/[sessionId]/evidence`), Source Explorer (`/research/[sessionId]/sources`), and Research History (`/history`).
+
+---
+
 ## Tests Executed & Actual Results
 
-- `uv run ruff check app/ tests/ migrations/` → **All checks passed**
-- `uv run pytest tests/ -v --cov=app` → **79 passed** (including 3 Phase 11 tests in `tests/test_citations_and_reports.py`)
+- Backend: `uv run ruff check app/ tests/ migrations/` → **All checks passed**; `uv run pytest tests/ -v --cov=app` → **79 passed** (92.02% coverage)
+- Frontend: `npm run lint` → **0 errors**; `npm run build` → **Compiled & built all 9 routes cleanly** (Next.js 16.4.6 Turbopack)
 
 ---
 
 ## Blockers / Pending User Action
 
-- None. **Awaiting user approval for Phase 11** before starting **Phase 12 — Frontend**.
+- None. **Awaiting user approval for Phase 12** before starting **Phase 13 — Full-Stack Integration**.

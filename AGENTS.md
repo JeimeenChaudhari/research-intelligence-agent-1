@@ -22,10 +22,10 @@ An autonomous AI research assistant that:
 
 ## Current Status
 
-**Phase 11 — CITATION VERIFICATION & REPORT GENERATION (COMPLETE — AWAITING APPROVAL)**
+**Phase 12 — FRONTEND (COMPLETE — AWAITING APPROVAL)**
 
-6-stage `CitationVerifier` (dataset + Crossref best-effort), `ReportGenerator` (deterministic references + mandatory disclosures), `ReportRepository`, `GET /evidence`, `GET /report`, and 3 Phase 11 tests are implemented and passing (79 total tests passing).  
-**Do not start Phase 12 until Phase 11 is approved by the user.**
+Next.js + TypeScript + Tailwind CSS workspace (`/` submit, `/history`, `/research/[id]` progress, `/report`, `/evidence`, `/sources`), typed API client, and separated preview mock data are implemented.  
+**Do not start Phase 13 until Phase 12 is approved by the user.**
 
 ---
 
