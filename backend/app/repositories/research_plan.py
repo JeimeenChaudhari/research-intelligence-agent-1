@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.models.research import ResearchPlan, ResearchSubquestion
+from app.schemas.evaluation import CoverageEvaluation
 from app.schemas.planner import ResearchPlanOutput
 
 
@@ -61,3 +62,24 @@ class ResearchPlanRepository:
         )
         result = await self._db.execute(stmt)
         return result.scalar_one_or_none()
+
+    async def update_subquestion_coverage(
+        self,
+        session_id: UUID,
+        evaluation: CoverageEvaluation,
+    ) -> None:
+        """Persist heuristic subquestion coverage counts and notes to PostgreSQL."""
+        plan = await self.get_by_session_id(session_id)
+        if plan is None:
+            return
+
+        by_index = {sq.order_index: sq for sq in plan.subquestions}
+        for cov in evaluation.subquestion_results:
+            row = by_index.get(cov.subquestion_index)
+            if row is None:
+                continue
+            row.evidence_count = cov.evidence_count
+            row.is_covered = cov.status == "covered"
+            row.coverage_notes = cov.notes
+
+        await self._db.commit()

@@ -2,8 +2,8 @@
 # Research Intelligence Agent
 
 **Last updated:** 2026-11-27  
-**Current phase:** Phase 7 — Evidence Extraction  
-**Overall status:** 🟢 Phase 7 Complete — Awaiting Phase 7 Approval Gate
+**Current phase:** Phase 8 — Research Evaluation & Gap Analysis  
+**Overall status:** 🟢 Phase 8 Complete — Awaiting Phase 8 Approval Gate
 
 ---
 
@@ -18,8 +18,8 @@
 | Phase 4 — LLM Infrastructure | ✅ Approved | 2026-11-27 |
 | Phase 5 — Research Planner | ✅ Approved | 2026-11-27 |
 | Phase 6 — Retrieval & Ranking | ✅ Approved | 2026-11-27 |
-| Phase 7 — Evidence Extraction | 🟢 Complete (Awaiting Approval) | 2026-11-27 |
-| Phase 8 — Coverage Evaluation | ⏳ Not Started | — |
+| Phase 7 — Evidence Extraction | ✅ Approved | 2026-11-27 |
+| Phase 8 — Coverage Evaluation | 🟢 Complete (Awaiting Approval) | 2026-11-27 |
 | Phase 9 — LangGraph Agent | ⏳ Not Started | — |
 | Phase 10 — Synthesis & Contradictions | ⏳ Not Started | — |
 | Phase 11 — Citations & Reports | ⏳ Not Started | — |
@@ -90,13 +90,22 @@
 
 ---
 
+## Current Implementation (Phase 8)
+
+- Evaluation schemas (`backend/app/schemas/evaluation.py`): `SubquestionCoverage`, `CoverageEvaluation` (marked `is_heuristic=True`), `ResearchGap`, and `GapAnalysisOutput`.
+- Deterministic `evaluate_coverage()` (`backend/app/evaluation/coverage.py`) scoring subquestions (`>=2` relevant items = `covered`, `1` = `partial`, `0` = `uncovered`) against configurable threshold (`0.70`).
+- `GapAnalyzer` (`backend/app/research/nodes/gap_analyzer.py`) characterizing missing evidence via `LLMClient` only when incomplete subquestions exist.
+- `ResearchPlanRepository.update_subquestion_coverage()` persisting `evidence_count`, `is_covered`, and `coverage_notes` to PostgreSQL.
+
+---
+
 ## Tests Executed & Actual Results
 
 - `uv run ruff check app/ tests/ migrations/` → **All checks passed**
-- `uv run pytest tests/ -v --cov=app` → **64 passed** (including 4 Phase 7 tests in `tests/test_evidence.py`)
+- `uv run pytest tests/ -v --cov=app` → **67 passed** (including 3 Phase 8 tests in `tests/test_evaluation.py`)
 
 ---
 
 ## Blockers / Pending User Action
 
-- None. **Awaiting user approval for Phase 7** before starting **Phase 8 — Research Evaluation & Gap Analysis**.
+- None. **Awaiting user approval for Phase 8** before starting **Phase 9 — LangGraph Agent**.

@@ -22,10 +22,10 @@ An autonomous AI research assistant that:
 
 ## Current Status
 
-**Phase 7 — EVIDENCE EXTRACTION (COMPLETE — AWAITING APPROVAL)**
+**Phase 8 — RESEARCH EVALUATION & GAP ANALYSIS (COMPLETE — AWAITING APPROVAL)**
 
-`EvidenceExtractor` (2000-char abstract truncation, untrusted-data prompt defense, bounded concurrency, missing-field tracking, failure isolation), `EvidenceRepository`, and 4 Phase 7 tests are implemented and passing (64 total tests passing).  
-**Do not start Phase 8 until Phase 7 is approved by the user.**
+Deterministic heuristic `evaluate_coverage()`, `GapAnalyzer`, `ResearchPlanRepository.update_subquestion_coverage()`, and 3 Phase 8 tests are implemented and passing (67 total tests passing).  
+**Do not start Phase 9 until Phase 8 is approved by the user.**
 
 ---
 
