@@ -22,10 +22,10 @@ An autonomous AI research assistant that:
 
 ## Current Status
 
-**Phase 3 — RESEARCH SOURCE INTEGRATIONS (COMPLETE — AWAITING APPROVAL)**
+**Phase 4 — LLM INFRASTRUCTURE (COMPLETE — AWAITING APPROVAL)**
 
-`BaseSourceClient`, `ResilientSourceTransport` (rate limiting, retries, timeouts, TTL cache), all 4 academic clients (`OpenAlexClient`, `SemanticScholarClient`, `ArxivClient`, `CrossrefClient`), and deterministic `deduplicate_sources()` are implemented and verified with 41 passing pytest tests.  
-**Do not start Phase 4 until Phase 3 is approved by the user.**
+Centralized `LLMClient` (`google-genai`), Pydantic structured output validation, `json_repair` recovery, bounded exponential backoff retries, token usage tracking, and 7 mocked LLM unit tests are implemented and passing (48 total tests passing).  
+**Do not start Phase 5 until Phase 4 is approved by the user.**
 
 ---
 

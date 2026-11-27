@@ -3,7 +3,7 @@
 import asyncio
 import re
 from dataclasses import dataclass
-from typing import Any, Generic, TypeVar
+from typing import Any, TypeVar
 
 import structlog
 from google import genai
@@ -33,7 +33,7 @@ class LLMUsage(BaseModel):
 
 
 @dataclass(slots=True)
-class StructuredLLMResult(Generic[T]):
+class StructuredLLMResult[T: BaseModel]:
     """Validated structured output paired with token usage and repair telemetry."""
 
     data: T
@@ -116,7 +116,7 @@ class LLMClient:
         self._client = genai.Client(api_key=api_key)
         return self._client
 
-    async def generate_structured(
+    async def generate_structured[T: BaseModel](
         self,
         prompt: str,
         response_schema: type[T],

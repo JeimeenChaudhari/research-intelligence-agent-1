@@ -2,8 +2,8 @@
 # Research Intelligence Agent
 
 **Last updated:** 2026-11-27  
-**Current phase:** Phase 3 — Research Source Integrations  
-**Overall status:** 🟢 Phase 3 Complete — Awaiting Phase 3 Approval Gate
+**Current phase:** Phase 4 — LLM Infrastructure  
+**Overall status:** 🟢 Phase 4 Complete — Awaiting Phase 4 Approval Gate
 
 ---
 
@@ -14,8 +14,8 @@
 | Phase 0 — Planning & Architecture | ✅ Approved | 2026-11-26 |
 | Phase 1 — Foundation | ✅ Approved | 2026-11-26 |
 | Phase 2 — Database | ✅ Approved | 2026-11-27 |
-| Phase 3 — Source Integrations | 🟢 Complete (Awaiting Approval) | 2026-11-27 |
-| Phase 4 — LLM Infrastructure | ⏳ Not Started | — |
+| Phase 3 — Source Integrations | ✅ Approved | 2026-11-27 |
+| Phase 4 — LLM Infrastructure | 🟢 Complete (Awaiting Approval) | 2026-11-27 |
 | Phase 5 — Research Planner | ⏳ Not Started | — |
 | Phase 6 — Retrieval & Ranking | ⏳ Not Started | — |
 | Phase 7 — Evidence Extraction | ⏳ Not Started | — |
@@ -55,13 +55,22 @@
 
 ---
 
+## Current Implementation (Phase 4)
+
+- Centralized `LLMClient` abstraction (`backend/app/services/llm.py`) wrapping `google-genai` so agent nodes never call the Gemini SDK directly.
+- `generate_structured()` with Gemini JSON schema mode, Pydantic validation, `json_repair` fallback for malformed JSON, and bounded retries with validation error feedback.
+- `generate_text()` with bounded exponential backoff retries on transient API errors (`429`, `5xx`, timeouts) and fail-fast on permanent errors or missing `GEMINI_API_KEY`.
+- Token usage tracking (`LLMUsage`, `StructuredLLMResult`, `TextLLMResult`) and `LLMError` / `LLMOutputError` exceptions (`backend/app/exceptions.py`).
+
+---
+
 ## Tests Executed & Actual Results
 
 - `uv run ruff check app/ tests/ migrations/` → **All checks passed**
-- `uv run pytest tests/ -v --cov=app` → **41 passed in 3.32s** (mocked HTTP transport for all 4 providers, retry/cache behavior, deduplication, DB, and API endpoints)
+- `uv run pytest tests/ -v --cov=app` → **48 passed** (including 7 mocked Gemini tests in `tests/test_llm.py`, zero live Gemini API calls)
 
 ---
 
 ## Blockers / Pending User Action
 
-- None. **Awaiting user approval for Phase 3** before starting **Phase 4 — LLM Infrastructure**.
+- None. **Awaiting user approval for Phase 4** before starting **Phase 5 — Research Planner**.
