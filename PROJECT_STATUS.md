@@ -2,8 +2,8 @@
 # Research Intelligence Agent
 
 **Last updated:** 2026-11-27  
-**Current phase:** Phase 6 — Retrieval & Source Ranking  
-**Overall status:** 🟢 Phase 6 Complete — Awaiting Phase 6 Approval Gate
+**Current phase:** Phase 7 — Evidence Extraction  
+**Overall status:** 🟢 Phase 7 Complete — Awaiting Phase 7 Approval Gate
 
 ---
 
@@ -17,8 +17,8 @@
 | Phase 3 — Source Integrations | ✅ Approved | 2026-11-27 |
 | Phase 4 — LLM Infrastructure | ✅ Approved | 2026-11-27 |
 | Phase 5 — Research Planner | ✅ Approved | 2026-11-27 |
-| Phase 6 — Retrieval & Ranking | 🟢 Complete (Awaiting Approval) | 2026-11-27 |
-| Phase 7 — Evidence Extraction | ⏳ Not Started | — |
+| Phase 6 — Retrieval & Ranking | ✅ Approved | 2026-11-27 |
+| Phase 7 — Evidence Extraction | 🟢 Complete (Awaiting Approval) | 2026-11-27 |
 | Phase 8 — Coverage Evaluation | ⏳ Not Started | — |
 | Phase 9 — LangGraph Agent | ⏳ Not Started | — |
 | Phase 10 — Synthesis & Contradictions | ⏳ Not Started | — |
@@ -82,13 +82,21 @@
 
 ---
 
+## Current Implementation (Phase 7)
+
+- Evidence schemas (`backend/app/schemas/evidence.py`): `LLMExtractedEvidence` and `ExtractedEvidence` with explicit `has_missing_fields` and `missing_fields` tracking.
+- `EvidenceExtractor` (`backend/app/research/nodes/evidence_extractor.py`) with 2000-char abstract truncation, untrusted-data prompt-injection framing, bounded concurrency (`Semaphore(5)`), missing-abstract skipping, and per-source failure isolation.
+- `EvidenceRepository` (`backend/app/repositories/evidence_repository.py`) persisting `Evidence` rows linked to `Source` and `ResearchSubquestion` UUIDs.
+
+---
+
 ## Tests Executed & Actual Results
 
 - `uv run ruff check app/ tests/ migrations/` → **All checks passed**
-- `uv run pytest tests/ -v --cov=app` → **60 passed in 4.10s**, **92.53% coverage** (including 5 new Phase 6 tests in `tests/test_retrieval.py`)
+- `uv run pytest tests/ -v --cov=app` → **64 passed** (including 4 Phase 7 tests in `tests/test_evidence.py`)
 
 ---
 
 ## Blockers / Pending User Action
 
-- None. **Awaiting user approval for Phase 6** before starting **Phase 7 — Evidence Extraction**.
+- None. **Awaiting user approval for Phase 7** before starting **Phase 8 — Research Evaluation & Gap Analysis**.

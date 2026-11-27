@@ -22,10 +22,10 @@ An autonomous AI research assistant that:
 
 ## Current Status
 
-**Phase 6 — RETRIEVAL & SOURCE RANKING (COMPLETE — AWAITING APPROVAL)**
+**Phase 7 — EVIDENCE EXTRACTION (COMPLETE — AWAITING APPROVAL)**
 
-`QueryGenerator`, `SearchExecutor` (concurrent multi-provider search with failure isolation), deterministic heuristic `rank_sources()`, `SourceRepository` persistence, and 5 Phase 6 tests are implemented and passing (60 total tests passing, 92.53% coverage).  
-**Do not start Phase 7 until Phase 6 is approved by the user.**
+`EvidenceExtractor` (2000-char abstract truncation, untrusted-data prompt defense, bounded concurrency, missing-field tracking, failure isolation), `EvidenceRepository`, and 4 Phase 7 tests are implemented and passing (64 total tests passing).  
+**Do not start Phase 8 until Phase 7 is approved by the user.**
 
 ---
 
