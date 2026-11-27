@@ -2,7 +2,7 @@
 
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Query, Request, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -14,6 +14,7 @@ from app.repositories.evidence_repository import EvidenceRepository
 from app.repositories.report_repository import ReportRepository
 from app.repositories.research_plan import ResearchPlanRepository
 from app.repositories.research_session import ResearchSessionRepository
+from app.research.workflow import build_default_graph_deps, run_research_workflow
 from app.schemas.report import EvidenceItemResponse, EvidenceListResponse, ReportResponse
 from app.schemas.research import (
     ResearchCancelResponse,
@@ -86,14 +87,16 @@ def _to_detail_response(session: ResearchSession) -> ResearchDetailResponse:
     response_model=ResearchCreateResponse,
     status_code=status.HTTP_202_ACCEPTED,
     summary="Submit a research question",
-    description="Creates and persists a new research session in 'pending' status.",
+    description="Creates a research session and dispatches the autonomous workflow.",
 )
 async def create_research_session(
     payload: ResearchCreateRequest,
+    background_tasks: BackgroundTasks,
+    request: Request,
     db: AsyncSession = Depends(get_db),
     settings: Settings = Depends(get_settings),
 ) -> ResearchCreateResponse:
-    """Create a persisted research session."""
+    """Create a persisted research session and schedule workflow execution."""
     repo = ResearchSessionRepository(db)
     session = await repo.create(
         question=payload.question.strip(),
@@ -103,6 +106,17 @@ async def create_research_session(
         agent_version=settings.app_version,
         model_used=settings.gemini_model,
     )
+    session_factory = getattr(request.app.state, "db_session_factory", None)
+    auto_dispatch = getattr(request.app.state, "auto_dispatch_workflow", True)
+    if session_factory is not None and auto_dispatch and settings.environment != "test":
+        deps = getattr(request.app.state, "graph_deps", None) or build_default_graph_deps(settings)
+        background_tasks.add_task(
+            run_research_workflow,
+            session_id=session.id,
+            settings=settings,
+            session_factory=session_factory,
+            deps=deps,
+        )
     return _to_create_response(session)
 
 
@@ -346,204 +360,6 @@ def _to_source_summary(src: Source) -> SourceSummaryResponse:
         has_abstract=src.has_abstract,
         primary_provider=src.primary_provider,
         providers=list((src.provider_ids or {}).keys()),
-    )
-
-
-@router.get(
-    "/{session_id}/evidence",
-    response_model=EvidenceListResponse,
-    summary="List extracted evidence",
-    description="Retrieves paginated extracted evidence items for a research session.",
-)
-async def list_session_evidence(
-    session_id: UUID,
-    subquestion_id: UUID | None = Query(default=None),
-    page: int = Query(default=1, ge=1),
-    page_size: int = Query(default=20, ge=1, le=100),
-    db: AsyncSession = Depends(get_db),
-) -> EvidenceListResponse:
-    """List extracted evidence items for a session."""
-    session = await ResearchSessionRepository(db).get_by_id(session_id)
-    if session is None:
-        raise NotFoundError(f"Research session {session_id} does not exist.")
-
-    all_rows: list[Evidence] = await EvidenceRepository(db).list_for_session(
-        session_id, subquestion_id=subquestion_id
-    )
-    offset = (page - 1) * page_size
-    paged = all_rows[offset : offset + page_size]
-
-    return EvidenceListResponse(
-        items=[
-            EvidenceItemResponse(
-                evidence_id=ev.id,
-                source_id=ev.source_id,
-                subquestion_id=ev.subquestion_id,
-                research_objective=ev.research_objective,
-                methodology=ev.methodology,
-                dataset_or_setting=ev.dataset_or_setting,
-                key_findings=ev.key_findings,
-                limitations=ev.limitations,
-                supporting_passage=ev.supporting_passage,
-                evidence_type=ev.evidence_type,
-                relevance_score=float(ev.relevance_score)
-                if ev.relevance_score is not None
-                else None,
-                extraction_confidence=ev.extraction_confidence,
-                has_missing_fields=ev.has_missing_fields,
-            )
-            for ev in paged
-        ],
-        total=len(all_rows),
-        page=page,
-        page_size=page_size,
-    )
-
-
-@router.get(
-    "/{session_id}/report",
-    response_model=ReportResponse,
-    summary="Get final research report",
-    description="Retrieves the generated, citation-verified research report for a session.",
-)
-async def get_session_report(
-    session_id: UUID,
-    db: AsyncSession = Depends(get_db),
-) -> ReportResponse:
-    """Retrieve the final research report for a session."""
-    session = await ResearchSessionRepository(db).get_by_id(session_id)
-    if session is None:
-        raise NotFoundError(f"Research session {session_id} does not exist.")
-    if session.status == "failed":
-        raise ConflictError(f"Research session {session_id} failed before report generation.")
-
-    report = await ReportRepository(db).get_by_session_id(session_id)
-    if report is None:
-        raise NotFoundError(f"Report for session {session_id} has not been generated yet.")
-
-    return ReportResponse(
-        report_id=report.id,
-        session_id=report.session_id,
-        title=report.title,
-        executive_summary=report.executive_summary,
-        research_question=report.research_question,
-        scope=report.scope,
-        methodology_summary=report.methodology_summary,
-        process_summary=report.process_summary,
-        key_findings=list(report.key_findings),
-        consensus_findings=list(report.consensus_findings or []),
-        contradictory_findings=list(report.contradictory_findings or []),
-        research_gaps=list(report.research_gaps or []),
-        limitations=report.limitations,
-        conclusion=report.conclusion,
-        recommendations=list(report.recommendations or []),
-        references=list(report.references),
-        citation_summary=dict(report.citation_summary or {}),
-        coverage_summary=dict(report.coverage_summary or {}),
-        total_sources_found=report.total_sources_found,
-        total_sources_used=report.total_sources_used,
-        iterations_completed=report.iterations_completed,
-        research_stopped_reason=report.research_stopped_reason,
-        generated_at=report.created_at,
-    )
-
-
-@router.get(
-    "/{session_id}/evidence",
-    response_model=EvidenceListResponse,
-    summary="List extracted evidence",
-    description="Retrieves paginated extracted evidence items for a research session.",
-)
-async def list_session_evidence(
-    session_id: UUID,
-    subquestion_id: UUID | None = Query(default=None),
-    page: int = Query(default=1, ge=1),
-    page_size: int = Query(default=20, ge=1, le=100),
-    db: AsyncSession = Depends(get_db),
-) -> EvidenceListResponse:
-    """List extracted evidence items for a session."""
-    session = await ResearchSessionRepository(db).get_by_id(session_id)
-    if session is None:
-        raise NotFoundError(f"Research session {session_id} does not exist.")
-
-    all_rows: list[Evidence] = await EvidenceRepository(db).list_for_session(
-        session_id, subquestion_id=subquestion_id
-    )
-    offset = (page - 1) * page_size
-    paged = all_rows[offset : offset + page_size]
-
-    return EvidenceListResponse(
-        items=[
-            EvidenceItemResponse(
-                evidence_id=ev.id,
-                source_id=ev.source_id,
-                subquestion_id=ev.subquestion_id,
-                research_objective=ev.research_objective,
-                methodology=ev.methodology,
-                dataset_or_setting=ev.dataset_or_setting,
-                key_findings=ev.key_findings,
-                limitations=ev.limitations,
-                supporting_passage=ev.supporting_passage,
-                evidence_type=ev.evidence_type,
-                relevance_score=float(ev.relevance_score)
-                if ev.relevance_score is not None
-                else None,
-                extraction_confidence=ev.extraction_confidence,
-                has_missing_fields=ev.has_missing_fields,
-            )
-            for ev in paged
-        ],
-        total=len(all_rows),
-        page=page,
-        page_size=page_size,
-    )
-
-
-@router.get(
-    "/{session_id}/report",
-    response_model=ReportResponse,
-    summary="Get final research report",
-    description="Retrieves the generated, citation-verified research report for a session.",
-)
-async def get_session_report(
-    session_id: UUID,
-    db: AsyncSession = Depends(get_db),
-) -> ReportResponse:
-    """Retrieve the final research report for a session."""
-    session = await ResearchSessionRepository(db).get_by_id(session_id)
-    if session is None:
-        raise NotFoundError(f"Research session {session_id} does not exist.")
-    if session.status == "failed":
-        raise ConflictError(f"Research session {session_id} failed before report generation.")
-
-    report = await ReportRepository(db).get_by_session_id(session_id)
-    if report is None:
-        raise NotFoundError(f"Report for session {session_id} has not been generated yet.")
-
-    return ReportResponse(
-        report_id=report.id,
-        session_id=report.session_id,
-        title=report.title,
-        executive_summary=report.executive_summary,
-        research_question=report.research_question,
-        scope=report.scope,
-        methodology_summary=report.methodology_summary,
-        process_summary=report.process_summary,
-        key_findings=list(report.key_findings),
-        consensus_findings=list(report.consensus_findings or []),
-        contradictory_findings=list(report.contradictory_findings or []),
-        research_gaps=list(report.research_gaps or []),
-        limitations=report.limitations,
-        conclusion=report.conclusion,
-        recommendations=list(report.recommendations or []),
-        references=list(report.references),
-        citation_summary=dict(report.citation_summary or {}),
-        coverage_summary=dict(report.coverage_summary or {}),
-        total_sources_found=report.total_sources_found,
-        total_sources_used=report.total_sources_used,
-        iterations_completed=report.iterations_completed,
-        research_stopped_reason=report.research_stopped_reason,
-        generated_at=report.created_at,
     )
 
 

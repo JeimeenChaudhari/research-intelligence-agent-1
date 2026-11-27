@@ -2,8 +2,8 @@
 # Research Intelligence Agent
 
 **Last updated:** 2026-11-27  
-**Current phase:** Phase 12 — Frontend  
-**Overall status:** 🟢 Phase 12 Complete — Awaiting Phase 12 Approval Gate
+**Current phase:** Phase 13 — Full-Stack Integration  
+**Overall status:** 🟢 Phase 13 Complete — Awaiting Phase 13 Approval Gate
 
 ---
 
@@ -23,8 +23,8 @@
 | Phase 9 — LangGraph Agent | ✅ Approved | 2026-11-27 |
 | Phase 10 — Synthesis & Contradictions | ✅ Approved | 2026-11-27 |
 | Phase 11 — Citations & Reports | ✅ Approved | 2026-11-27 |
-| Phase 12 — Frontend | 🟢 Complete (Awaiting Approval) | 2026-11-27 |
-| Phase 13 — Full-Stack Integration | ⏳ Not Started | — |
+| Phase 12 — Frontend | ✅ Approved | 2026-11-27 |
+| Phase 13 — Full-Stack Integration | 🟢 Complete (Awaiting Approval) | 2026-11-27 |
 | Phase 14 — Evaluation & Deployment | ⏳ Not Started | — |
 
 ---
@@ -128,21 +128,21 @@
 
 ---
 
-## Current Implementation (Phase 12)
+## Current Implementation (Phase 13)
 
-- Next.js 16 + TypeScript + Tailwind CSS research workspace (`frontend/`).
-- Typed API contracts (`frontend/src/types/api.ts`), fetch client with RFC 7807 error parsing (`frontend/src/lib/api.ts`), and clearly separated preview mock data (`frontend/src/lib/mock-data.ts`).
-- All 6 workspace pages: Landing/Submit (`/`), Research Progress (`/research/[sessionId]`), Report Viewer (`/research/[sessionId]/report`), Evidence Explorer (`/research/[sessionId]/evidence`), Source Explorer (`/research/[sessionId]/sources`), and Research History (`/history`).
+- `workflow.py` now persists all completed graph artifacts (`ResearchPlan`, `ResearchSubquestion`, `SearchQuery`, `Source`, `SourceProviderRecord`, `Evidence`, `Claim`, `ClaimEvidence`, `Contradiction`, `CitationCheck`, and `Report`) to PostgreSQL.
+- `POST /api/v1/research` dispatches `run_research_workflow()` via `BackgroundTasks` with `build_default_graph_deps(settings)`.
+- Frontend `/research/[sessionId]` polls `GET /progress` every 2 seconds until terminal state (`completed`, `failed`, `cancelled`, `interrupted`), and `/history` surfaces real API errors with a retry button rather than falling back to mock data.
 
 ---
 
 ## Tests Executed & Actual Results
 
-- Backend: `uv run ruff check app/ tests/ migrations/` → **All checks passed**; `uv run pytest tests/ -v --cov=app` → **79 passed** (92.02% coverage)
-- Frontend: `npm run lint` → **0 errors**; `npm run build` → **Compiled & built all 9 routes cleanly** (Next.js 16.4.6 Turbopack)
+- Backend: `uv run ruff check app/ tests/ migrations/` → **All checks passed**; `uv run pytest tests/ -v --cov=app` → **80 passed** (including `tests/test_fullstack_integration.py`)
+- Frontend: `npm run lint` and `npm run build` → **Passed**
 
 ---
 
 ## Blockers / Pending User Action
 
-- None. **Awaiting user approval for Phase 12** before starting **Phase 13 — Full-Stack Integration**.
+- None. **Awaiting user approval for Phase 13** before starting **Phase 14 — Evaluation, Hardening & Deployment**.

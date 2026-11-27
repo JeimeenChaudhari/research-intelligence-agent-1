@@ -34,6 +34,8 @@ export default function ResearchProgressPage({
 
   useEffect(() => {
     let active = true;
+    let timer: ReturnType<typeof setInterval> | null = null;
+
     async function load() {
       if (sessionId === MOCK_SESSION_ID) {
         if (active) {
@@ -44,9 +46,17 @@ export default function ResearchProgressPage({
       }
       try {
         const data = await apiClient.getProgress(sessionId);
-        if (active) {
-          setProgress(data);
-          setIsMock(false);
+        if (!active) return;
+        setProgress(data);
+        setIsMock(false);
+        setError(null);
+
+        const isTerminal = ["completed", "failed", "cancelled", "interrupted"].includes(
+          data.status
+        );
+        if (isTerminal && timer) {
+          clearInterval(timer);
+          timer = null;
         }
       } catch (err) {
         if (active) {
@@ -54,9 +64,15 @@ export default function ResearchProgressPage({
         }
       }
     }
+
     load();
+    if (sessionId !== MOCK_SESSION_ID) {
+      timer = setInterval(load, 2000);
+    }
+
     return () => {
       active = false;
+      if (timer) clearInterval(timer);
     };
   }, [sessionId]);
 

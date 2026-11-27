@@ -22,10 +22,10 @@ An autonomous AI research assistant that:
 
 ## Current Status
 
-**Phase 12 — FRONTEND (COMPLETE — AWAITING APPROVAL)**
+**Phase 13 — FULL-STACK INTEGRATION (COMPLETE — AWAITING APPROVAL)**
 
-Next.js + TypeScript + Tailwind CSS workspace (`/` submit, `/history`, `/research/[id]` progress, `/report`, `/evidence`, `/sources`), typed API client, and separated preview mock data are implemented.  
-**Do not start Phase 13 until Phase 12 is approved by the user.**
+End-to-end backend dispatch + full artifact persistence (`workflow.py`, `POST /api/v1/research`), 2-second live progress polling and real error handling in `frontend/`, and 80 passing backend tests + clean Next.js build are verified.  
+**Do not start Phase 14 until Phase 13 is approved by the user.**
 
 ---
 

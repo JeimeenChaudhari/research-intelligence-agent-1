@@ -4,39 +4,49 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { StatusBadge } from "@/components/StatusBadge";
 import { apiClient } from "@/lib/api";
-import { MOCK_HISTORY } from "@/lib/mock-data";
 import type { ResearchSummaryItem } from "@/types/api";
 
 export default function HistoryPage() {
   const [items, setItems] = useState<ResearchSummaryItem[]>([]);
-  const [isMock, setIsMock] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [refreshTick, setRefreshTick] = useState(0);
   const [statusFilter, setStatusFilter] = useState("all");
   const [search, setSearch] = useState("");
 
   useEffect(() => {
     let active = true;
-    async function load() {
-      try {
-        const res = await apiClient.listResearch(1, 50);
+    apiClient
+      .listResearch(1, 50)
+      .then((res) => {
         if (active) {
           setItems(res.items);
-          setIsMock(false);
+          setError(null);
         }
-      } catch {
+      })
+      .catch((err: unknown) => {
         if (active) {
-          setItems(MOCK_HISTORY.items);
-          setIsMock(true);
+          setItems([]);
+          setError(
+            err instanceof Error
+              ? `Unable to load research history: ${err.message}`
+              : "Unable to reach backend API."
+          );
         }
-      } finally {
+      })
+      .finally(() => {
         if (active) setLoading(false);
-      }
-    }
-    load();
+      });
     return () => {
       active = false;
     };
-  }, []);
+  }, [refreshTick]);
+
+  function handleRetry() {
+    setLoading(true);
+    setError(null);
+    setRefreshTick((n) => n + 1);
+  }
 
   const filtered = items.filter((item) => {
     const matchesStatus = statusFilter === "all" || item.status === statusFilter;
@@ -63,9 +73,19 @@ export default function HistoryPage() {
         </Link>
       </div>
 
-      {isMock && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-800">
-          Preview mode: showing clearly separated mock history because the backend API is offline.
+      {error && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-800"
+        >
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={handleRetry}
+            className="rounded-md border border-red-300 bg-white px-3 py-1 font-medium text-red-700 hover:bg-red-50"
+          >
+            Retry
+          </button>
         </div>
       )}
 
