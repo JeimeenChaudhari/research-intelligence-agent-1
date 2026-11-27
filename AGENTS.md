@@ -22,10 +22,10 @@ An autonomous AI research assistant that:
 
 ## Current Status
 
-**Phase 5 — RESEARCH PLANNER (COMPLETE — AWAITING APPROVAL)**
+**Phase 6 — RETRIEVAL & SOURCE RANKING (COMPLETE — AWAITING APPROVAL)**
 
-`ResearchPlanOutput` / `SubquestionPlan` schemas, `ResearchPlanner` node (`LLMClient.generate_structured()`), `ResearchPlanRepository` DB persistence, and 7 planner tests (comparison, narrow, ambiguous, multi-part, duplicate rejection, DB persistence) are implemented and passing (55 total tests passing).  
-**Do not start Phase 6 until Phase 5 is approved by the user.**
+`QueryGenerator`, `SearchExecutor` (concurrent multi-provider search with failure isolation), deterministic heuristic `rank_sources()`, `SourceRepository` persistence, and 5 Phase 6 tests are implemented and passing (60 total tests passing, 92.53% coverage).  
+**Do not start Phase 7 until Phase 6 is approved by the user.**
 
 ---
 

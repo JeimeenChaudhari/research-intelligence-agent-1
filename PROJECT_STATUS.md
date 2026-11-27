@@ -2,8 +2,8 @@
 # Research Intelligence Agent
 
 **Last updated:** 2026-11-27  
-**Current phase:** Phase 5 — Research Planner  
-**Overall status:** 🟢 Phase 5 Complete — Awaiting Phase 5 Approval Gate
+**Current phase:** Phase 6 — Retrieval & Source Ranking  
+**Overall status:** 🟢 Phase 6 Complete — Awaiting Phase 6 Approval Gate
 
 ---
 
@@ -16,8 +16,8 @@
 | Phase 2 — Database | ✅ Approved | 2026-11-27 |
 | Phase 3 — Source Integrations | ✅ Approved | 2026-11-27 |
 | Phase 4 — LLM Infrastructure | ✅ Approved | 2026-11-27 |
-| Phase 5 — Research Planner | 🟢 Complete (Awaiting Approval) | 2026-11-27 |
-| Phase 6 — Retrieval & Ranking | ⏳ Not Started | — |
+| Phase 5 — Research Planner | ✅ Approved | 2026-11-27 |
+| Phase 6 — Retrieval & Ranking | 🟢 Complete (Awaiting Approval) | 2026-11-27 |
 | Phase 7 — Evidence Extraction | ⏳ Not Started | — |
 | Phase 8 — Coverage Evaluation | ⏳ Not Started | — |
 | Phase 9 — LangGraph Agent | ⏳ Not Started | — |
@@ -72,13 +72,23 @@
 
 ---
 
+## Current Implementation (Phase 6)
+
+- Retrieval schemas (`backend/app/schemas/retrieval.py`): `PlannedSearchQuery`, `GeneratedQueriesOutput`, `QueryExecutionResult`, and `RankedSource`.
+- `QueryGenerator` (`backend/app/research/nodes/query_generator.py`) for deterministic initial queries and LLM-driven gap-targeted queries while skipping already-executed `(query, provider)` pairs.
+- `SearchExecutor` (`backend/app/research/nodes/search_executor.py`) orchestrating concurrent `asyncio.gather` searches across providers with isolated per-provider error handling and latency telemetry.
+- Deterministic heuristic `rank_sources()` (`backend/app/retrieval/ranker.py`) with documented weights (`query_match=0.35`, `subquestion_match=0.25`, `recency=0.20`, `citation=0.10`, `completeness=0.10`) and a 20% missing-abstract penalty.
+- `SourceRepository` (`backend/app/repositories/source_repository.py`) persisting `SearchQuery`, `Source`, and `SourceProviderRecord` rows.
+
+---
+
 ## Tests Executed & Actual Results
 
 - `uv run ruff check app/ tests/ migrations/` → **All checks passed**
-- `uv run pytest tests/ -v --cov=app` → **55 passed** (including 7 mocked planner & DB persistence tests in `tests/test_planner.py`)
+- `uv run pytest tests/ -v --cov=app` → **60 passed in 4.10s**, **92.53% coverage** (including 5 new Phase 6 tests in `tests/test_retrieval.py`)
 
 ---
 
 ## Blockers / Pending User Action
 
-- None. **Awaiting user approval for Phase 5** before starting **Phase 6 — Retrieval & Source Ranking**.
+- None. **Awaiting user approval for Phase 6** before starting **Phase 7 — Evidence Extraction**.
