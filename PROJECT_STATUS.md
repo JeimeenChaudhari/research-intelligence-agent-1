@@ -2,8 +2,8 @@
 # Research Intelligence Agent
 
 **Last updated:** 2026-11-27  
-**Current phase:** Phase 2 — Database & Persistence  
-**Overall status:** 🟢 Phase 2 Complete — Awaiting Phase 2 Approval Gate
+**Current phase:** Phase 3 — Research Source Integrations  
+**Overall status:** 🟢 Phase 3 Complete — Awaiting Phase 3 Approval Gate
 
 ---
 
@@ -13,8 +13,8 @@
 |-------|--------|-----------|
 | Phase 0 — Planning & Architecture | ✅ Approved | 2026-11-26 |
 | Phase 1 — Foundation | ✅ Approved | 2026-11-26 |
-| Phase 2 — Database | 🟢 Complete (Awaiting Approval) | 2026-11-27 |
-| Phase 3 — Source Integrations | ⏳ Not Started | — |
+| Phase 2 — Database | ✅ Approved | 2026-11-27 |
+| Phase 3 — Source Integrations | 🟢 Complete (Awaiting Approval) | 2026-11-27 |
 | Phase 4 — LLM Infrastructure | ⏳ Not Started | — |
 | Phase 5 — Research Planner | ⏳ Not Started | — |
 | Phase 6 — Retrieval & Ranking | ⏳ Not Started | — |
@@ -42,17 +42,26 @@
 
 ---
 
+## Current Implementation (Phase 3)
+
+- `BaseSourceClient` contract, `SearchFilters`, `RawResult`, `NormalizedSource`, `normalize_doi()`, and `compute_completeness()` (`backend/app/sources/base.py`).
+- `ResilientSourceTransport` (`backend/app/sources/http_client.py`) with per-provider `AsyncRateLimiter`, `TTLCache`, timeouts, and bounded exponential backoff retries on transient HTTP errors (`429`, `5xx`, timeouts/transport errors) while failing fast on permanent `4xx` errors.
+- Four academic source clients:
+  - `OpenAlexClient` (`backend/app/sources/openalex.py`) with inverted-index abstract reconstruction
+  - `SemanticScholarClient` (`backend/app/sources/semantic_scholar.py`) supporting unauthenticated tier and optional `SEMANTIC_SCHOLAR_API_KEY`
+  - `ArxivClient` (`backend/app/sources/arxiv.py`) with Atom XML parsing and date filtering
+  - `CrossrefClient` (`backend/app/sources/crossref.py`) with search, DOI resolution (`get_paper`), and JATS tag stripping
+- Deterministic `deduplicate_sources()` (`backend/app/retrieval/deduplicator.py`) using DOI → `(provider, provider_id)` → normalized title + year + first author last name.
+
+---
+
 ## Tests Executed & Actual Results
 
 - `uv run ruff check app/ tests/ migrations/` → **All checks passed**
-- `uv run pytest tests/ -v --cov=app` → **31 passed in 3.71s**, **0 warnings**, **93.08% coverage** (using isolated `sqlite+aiosqlite` test DB)
-- `uv run alembic upgrade head` → **Applied `0001_initial_schema` to Aiven PostgreSQL over SSL**
-- Live `uvicorn` check against Aiven PostgreSQL:
-  - `GET /health` → `200 OK` (`"checks":{"database":"connected"}`)
-  - `GET /api/v1/research` → `200 OK` (`{"items":[],"total":0,"page":1,"page_size":20}`)
+- `uv run pytest tests/ -v --cov=app` → **41 passed in 3.32s** (mocked HTTP transport for all 4 providers, retry/cache behavior, deduplication, DB, and API endpoints)
 
 ---
 
 ## Blockers / Pending User Action
 
-- None. **Awaiting user approval for Phase 2** before starting **Phase 3 — Research Source Integrations**.
+- None. **Awaiting user approval for Phase 3** before starting **Phase 4 — LLM Infrastructure**.

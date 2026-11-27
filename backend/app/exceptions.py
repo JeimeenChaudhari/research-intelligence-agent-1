@@ -50,3 +50,22 @@ class ConflictError(AppError):
             status_code=409,
             title="Conflict",
         )
+
+
+class LLMError(AppError):
+    """Raised when an LLM provider call fails."""
+
+    def __init__(self, message: str = "LLM request failed.", *, status_code: int = 502) -> None:
+        super().__init__(
+            message,
+            status_code=status_code,
+            title="LLM Provider Error",
+        )
+
+
+class LLMOutputError(LLMError):
+    """Raised when LLM output cannot be parsed or validated against the schema."""
+
+    def __init__(self, message: str = "LLM output failed schema validation.") -> None:
+        super().__init__(message, status_code=502)
+        self.title = "LLM Output Validation Error"

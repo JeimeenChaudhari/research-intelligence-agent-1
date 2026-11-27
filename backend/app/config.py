@@ -37,6 +37,9 @@ class Settings(BaseSettings):
     # LLM configuration (used in Phase 4+)
     gemini_api_key: SecretStr = SecretStr("")
     gemini_model: str = "gemini-2.0-flash"
+    gemini_temperature: float = Field(default=0.2, ge=0.0, le=2.0)
+    gemini_max_retries: int = Field(default=3, ge=0, le=10)
+    gemini_timeout_seconds: float = Field(default=60.0, gt=0.0, le=300.0)
 
     # Research budget & heuristic coverage targets.
     # Note: coverage_threshold_standard is a heuristic indicator of subquestion
@@ -56,6 +59,15 @@ class Settings(BaseSettings):
     semantic_scholar_api_key: SecretStr = SecretStr("")
     openalex_email: str = ""
     crossref_email: str = ""
+
+    # Provider-specific rate limits, timeouts, retries, and caching
+    source_request_timeout_seconds: float = Field(default=15.0, gt=0.0, le=120.0)
+    source_max_retries: int = Field(default=3, ge=0, le=10)
+    source_cache_ttl_seconds: int = Field(default=3600, ge=0, le=86400)
+    openalex_rate_limit_per_sec: float = Field(default=5.0, gt=0.0)
+    semantic_scholar_rate_limit_per_sec: float = Field(default=1.0, gt=0.0)
+    arxiv_rate_limit_per_sec: float = Field(default=0.5, gt=0.0)
+    crossref_rate_limit_per_sec: float = Field(default=5.0, gt=0.0)
 
     @field_validator("allowed_origins", mode="before")
     @classmethod

@@ -22,10 +22,10 @@ An autonomous AI research assistant that:
 
 ## Current Status
 
-**Phase 2 — DATABASE & PERSISTENCE (COMPLETE — AWAITING APPROVAL)**
+**Phase 3 — RESEARCH SOURCE INTEGRATIONS (COMPLETE — AWAITING APPROVAL)**
 
-All 13 ORM models, async Alembic migration (`0001_initial_schema` applied to Aiven PostgreSQL over SSL), `ResearchSessionRepository`, startup interruption recovery, live DB health check (`"database": "connected"`), and Research Session API stubs are implemented and verified with 31 passing pytest tests (93.08% coverage).  
-**Do not start Phase 3 until Phase 2 is approved by the user.**
+`BaseSourceClient`, `ResilientSourceTransport` (rate limiting, retries, timeouts, TTL cache), all 4 academic clients (`OpenAlexClient`, `SemanticScholarClient`, `ArxivClient`, `CrossrefClient`), and deterministic `deduplicate_sources()` are implemented and verified with 41 passing pytest tests.  
+**Do not start Phase 4 until Phase 3 is approved by the user.**
 
 ---
 
