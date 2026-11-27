@@ -2,8 +2,8 @@
 # Research Intelligence Agent
 
 **Last updated:** 2026-11-27  
-**Current phase:** Phase 8 — Research Evaluation & Gap Analysis  
-**Overall status:** 🟢 Phase 8 Complete — Awaiting Phase 8 Approval Gate
+**Current phase:** Phase 9 — LangGraph Agent  
+**Overall status:** 🟢 Phase 9 Complete — Awaiting Phase 9 Approval Gate
 
 ---
 
@@ -19,8 +19,8 @@
 | Phase 5 — Research Planner | ✅ Approved | 2026-11-27 |
 | Phase 6 — Retrieval & Ranking | ✅ Approved | 2026-11-27 |
 | Phase 7 — Evidence Extraction | ✅ Approved | 2026-11-27 |
-| Phase 8 — Coverage Evaluation | 🟢 Complete (Awaiting Approval) | 2026-11-27 |
-| Phase 9 — LangGraph Agent | ⏳ Not Started | — |
+| Phase 8 — Coverage Evaluation | ✅ Approved | 2026-11-27 |
+| Phase 9 — LangGraph Agent | 🟢 Complete (Awaiting Approval) | 2026-11-27 |
 | Phase 10 — Synthesis & Contradictions | ⏳ Not Started | — |
 | Phase 11 — Citations & Reports | ⏳ Not Started | — |
 | Phase 12 — Frontend | ⏳ Not Started | — |
@@ -99,13 +99,22 @@
 
 ---
 
+## Current Implementation (Phase 9)
+
+- `ResearchState` TypedDict (`backend/app/research/state.py`) and deterministic conditional routing (`backend/app/research/routing.py`) enforcing `is_cancelled`, `timeout_seconds`, `max_iterations`, `max_sources`, `search_saturation`, and `coverage_threshold`.
+- Single LangGraph `StateGraph` (`backend/app/research/graph.py`) wiring planner → query generator → search executor → deduplicate & rank → evidence extractor → coverage evaluator → conditional gap loop / synthesis → completion handler.
+- `run_research_workflow()` (`backend/app/research/workflow.py`) with `MemorySaver` checkpointing, incremental PostgreSQL progress updates, `AgentExecutionLog` persistence, and cooperative cancellation checks between nodes.
+- REST endpoints: `GET /api/v1/research/{session_id}/progress` and `POST /api/v1/research/{session_id}/cancel` (`202` / `409`).
+
+---
+
 ## Tests Executed & Actual Results
 
 - `uv run ruff check app/ tests/ migrations/` → **All checks passed**
-- `uv run pytest tests/ -v --cov=app` → **67 passed** (including 3 Phase 8 tests in `tests/test_evaluation.py`)
+- `uv run pytest tests/ -v --cov=app` → **72 passed** (including 5 Phase 9 LangGraph & API tests in `tests/test_graph.py`)
 
 ---
 
 ## Blockers / Pending User Action
 
-- None. **Awaiting user approval for Phase 8** before starting **Phase 9 — LangGraph Agent**.
+- None. **Awaiting user approval for Phase 9** before starting **Phase 10 — Synthesis & Contradiction Analysis**.

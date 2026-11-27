@@ -80,3 +80,26 @@ class ResearchDetailResponse(BaseModel):
     completed_at: datetime | None = None
     error_message: str | None = None
     agent_version: str | None = None
+
+
+class ResearchProgressResponse(BaseModel):
+    """Response payload for GET /api/v1/research/{session_id}/progress."""
+
+    session_id: UUID
+    status: str
+    current_node: str | None = None
+    iteration_count: int
+    max_iterations: int
+    total_sources: int
+    coverage_score: float | None = None
+    coverage_threshold: float
+    cancellation_requested: bool
+    nodes_completed: list[str] = Field(default_factory=list)
+
+
+class ResearchCancelResponse(BaseModel):
+    """Response payload for POST /api/v1/research/{session_id}/cancel."""
+
+    session_id: UUID
+    status: str
+    message: str

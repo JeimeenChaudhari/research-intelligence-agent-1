@@ -22,10 +22,10 @@ An autonomous AI research assistant that:
 
 ## Current Status
 
-**Phase 8 — RESEARCH EVALUATION & GAP ANALYSIS (COMPLETE — AWAITING APPROVAL)**
+**Phase 9 — LANGGRAPH AGENT (COMPLETE — AWAITING APPROVAL)**
 
-Deterministic heuristic `evaluate_coverage()`, `GapAnalyzer`, `ResearchPlanRepository.update_subquestion_coverage()`, and 3 Phase 8 tests are implemented and passing (67 total tests passing).  
-**Do not start Phase 9 until Phase 8 is approved by the user.**
+Single LangGraph `StateGraph` (`ResearchState`, deterministic `route_research_decision`, iterative gap loop, `MemorySaver` checkpointing), `run_research_workflow()`, `GET /progress`, `POST /cancel`, and 5 Phase 9 tests are implemented and passing (72 total tests passing).  
+**Do not start Phase 10 until Phase 9 is approved by the user.**
 
 ---
 

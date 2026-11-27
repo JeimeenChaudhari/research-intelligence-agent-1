@@ -3,18 +3,21 @@
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, status
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import Settings, get_settings
 from app.database.session import get_db
-from app.exceptions import NotFoundError
-from app.models.research import ResearchSession
+from app.exceptions import ConflictError, NotFoundError
+from app.models.research import AgentExecutionLog, ResearchSession
 from app.repositories.research_session import ResearchSessionRepository
 from app.schemas.research import (
+    ResearchCancelResponse,
     ResearchCreateRequest,
     ResearchCreateResponse,
     ResearchDetailResponse,
     ResearchListResponse,
+    ResearchProgressResponse,
     ResearchSummaryItem,
 )
 
@@ -137,3 +140,73 @@ async def get_research_session(
     if session is None:
         raise NotFoundError(f"Research session {session_id} does not exist.")
     return _to_detail_response(session)
+
+
+@router.get(
+    "/{session_id}/progress",
+    response_model=ResearchProgressResponse,
+    summary="Get research execution progress",
+    description="Polling endpoint returning live node progress and heuristic coverage.",
+)
+async def get_research_progress(
+    session_id: UUID,
+    db: AsyncSession = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+) -> ResearchProgressResponse:
+    """Return current progress for a research session."""
+    repo = ResearchSessionRepository(db)
+    session = await repo.get_by_id(session_id)
+    if session is None:
+        raise NotFoundError(f"Research session {session_id} does not exist.")
+
+    logs_result = await db.execute(
+        select(AgentExecutionLog.node_name)
+        .where(AgentExecutionLog.session_id == session_id)
+        .order_by(AgentExecutionLog.created_at.asc())
+    )
+    nodes_completed = [row[0] for row in logs_result.all()]
+
+    return ResearchProgressResponse(
+        session_id=session.id,
+        status=session.status,
+        current_node=session.current_node,
+        iteration_count=session.iteration_count,
+        max_iterations=settings.max_research_iterations,
+        total_sources=session.total_sources,
+        coverage_score=float(session.coverage_score)
+        if session.coverage_score is not None
+        else None,
+        coverage_threshold=settings.coverage_threshold_standard,
+        cancellation_requested=session.cancellation_requested,
+        nodes_completed=nodes_completed,
+    )
+
+
+@router.post(
+    "/{session_id}/cancel",
+    response_model=ResearchCancelResponse,
+    status_code=status.HTTP_202_ACCEPTED,
+    summary="Request cooperative cancellation",
+    description="Requests cancellation of a pending or running research session.",
+)
+async def cancel_research_session(
+    session_id: UUID,
+    db: AsyncSession = Depends(get_db),
+) -> ResearchCancelResponse:
+    """Set cooperative cancellation flag for a pending or running session."""
+    repo = ResearchSessionRepository(db)
+    session = await repo.get_by_id(session_id)
+    if session is None:
+        raise NotFoundError(f"Research session {session_id} does not exist.")
+
+    if session.status not in {"pending", "running"}:
+        raise ConflictError(
+            f"Research session {session_id} cannot be cancelled in '{session.status}' state."
+        )
+
+    await repo.request_cancellation(session_id)
+    return ResearchCancelResponse(
+        session_id=session.id,
+        status="cancellation_requested",
+        message="Cancellation requested. The session will stop at the next checkpoint.",
+    )
