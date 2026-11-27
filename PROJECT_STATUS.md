@@ -2,8 +2,8 @@
 # Research Intelligence Agent
 
 **Last updated:** 2026-11-27  
-**Current phase:** Phase 4 — LLM Infrastructure  
-**Overall status:** 🟢 Phase 4 Complete — Awaiting Phase 4 Approval Gate
+**Current phase:** Phase 5 — Research Planner  
+**Overall status:** 🟢 Phase 5 Complete — Awaiting Phase 5 Approval Gate
 
 ---
 
@@ -15,8 +15,8 @@
 | Phase 1 — Foundation | ✅ Approved | 2026-11-26 |
 | Phase 2 — Database | ✅ Approved | 2026-11-27 |
 | Phase 3 — Source Integrations | ✅ Approved | 2026-11-27 |
-| Phase 4 — LLM Infrastructure | 🟢 Complete (Awaiting Approval) | 2026-11-27 |
-| Phase 5 — Research Planner | ⏳ Not Started | — |
+| Phase 4 — LLM Infrastructure | ✅ Approved | 2026-11-27 |
+| Phase 5 — Research Planner | 🟢 Complete (Awaiting Approval) | 2026-11-27 |
 | Phase 6 — Retrieval & Ranking | ⏳ Not Started | — |
 | Phase 7 — Evidence Extraction | ⏳ Not Started | — |
 | Phase 8 — Coverage Evaluation | ⏳ Not Started | — |
@@ -64,13 +64,21 @@
 
 ---
 
+## Current Implementation (Phase 5)
+
+- Planner Pydantic schemas (`backend/app/schemas/planner.py`): `ResearchPlanOutput` and `SubquestionPlan` with duplicate-subquestion validation, ambiguity flags, clarification questions, and source provider selection.
+- `ResearchPlanner` node (`backend/app/research/nodes/planner.py`) using `LLMClient.generate_structured()` with prompt-injection-aware system instructions.
+- `ResearchPlanRepository` (`backend/app/repositories/research_plan.py`) persisting `ResearchPlan` and ordered `ResearchSubquestion` rows to PostgreSQL.
+
+---
+
 ## Tests Executed & Actual Results
 
 - `uv run ruff check app/ tests/ migrations/` → **All checks passed**
-- `uv run pytest tests/ -v --cov=app` → **48 passed** (including 7 mocked Gemini tests in `tests/test_llm.py`, zero live Gemini API calls)
+- `uv run pytest tests/ -v --cov=app` → **55 passed** (including 7 mocked planner & DB persistence tests in `tests/test_planner.py`)
 
 ---
 
 ## Blockers / Pending User Action
 
-- None. **Awaiting user approval for Phase 4** before starting **Phase 5 — Research Planner**.
+- None. **Awaiting user approval for Phase 5** before starting **Phase 6 — Retrieval & Source Ranking**.

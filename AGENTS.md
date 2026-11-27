@@ -22,10 +22,10 @@ An autonomous AI research assistant that:
 
 ## Current Status
 
-**Phase 4 — LLM INFRASTRUCTURE (COMPLETE — AWAITING APPROVAL)**
+**Phase 5 — RESEARCH PLANNER (COMPLETE — AWAITING APPROVAL)**
 
-Centralized `LLMClient` (`google-genai`), Pydantic structured output validation, `json_repair` recovery, bounded exponential backoff retries, token usage tracking, and 7 mocked LLM unit tests are implemented and passing (48 total tests passing).  
-**Do not start Phase 5 until Phase 4 is approved by the user.**
+`ResearchPlanOutput` / `SubquestionPlan` schemas, `ResearchPlanner` node (`LLMClient.generate_structured()`), `ResearchPlanRepository` DB persistence, and 7 planner tests (comparison, narrow, ambiguous, multi-part, duplicate rejection, DB persistence) are implemented and passing (55 total tests passing).  
+**Do not start Phase 6 until Phase 5 is approved by the user.**
 
 ---
 
