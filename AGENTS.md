@@ -22,10 +22,9 @@ An autonomous AI research assistant that:
 
 ## Current Status
 
-**Phase 13 — FULL-STACK INTEGRATION (COMPLETE — AWAITING APPROVAL)**
+**Phase 14 — EVALUATION, HARDENING & DEPLOYMENT (COMPLETE)**
 
-End-to-end backend dispatch + full artifact persistence (`workflow.py`, `POST /api/v1/research`), 2-second live progress polling and real error handling in `frontend/`, and 80 passing backend tests + clean Next.js build are verified.  
-**Do not start Phase 14 until Phase 13 is approved by the user.**
+All 14 phases are implemented: 30-question eval dataset & runner (`evals/`), production `/docs` hardening, Railway `Dockerfile` + `railway.json`, GitHub Actions CI, finalized `README.md`, 82 passing backend tests, and clean Next.js production build. Live Railway/Vercel deployment and live `--mode live` eval runs remain for the user's hosting/quota step.
 
 ---
 

@@ -64,11 +64,15 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 def create_app(settings: Settings | None = None) -> FastAPI:
     """Create and configure a FastAPI application instance."""
     resolved_settings = settings or get_settings()
+    is_prod = resolved_settings.environment == "production"
 
     app = FastAPI(
         title=resolved_settings.app_name,
         version=resolved_settings.app_version,
         description="Autonomous evidence-based academic research assistant.",
+        docs_url=None if is_prod else "/docs",
+        redoc_url=None if is_prod else "/redoc",
+        openapi_url=None if is_prod else "/openapi.json",
         lifespan=lifespan,
     )
     app.state.settings = resolved_settings

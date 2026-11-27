@@ -2,8 +2,8 @@
 # Research Intelligence Agent
 
 **Last updated:** 2026-11-27  
-**Current phase:** Phase 13 — Full-Stack Integration  
-**Overall status:** 🟢 Phase 13 Complete — Awaiting Phase 13 Approval Gate
+**Current phase:** Phase 14 — Evaluation, Hardening & Deployment  
+**Overall status:** 🟢 Phase 14 Complete — Ready for Live Deployment & Final Review
 
 ---
 
@@ -24,8 +24,8 @@
 | Phase 10 — Synthesis & Contradictions | ✅ Approved | 2026-11-27 |
 | Phase 11 — Citations & Reports | ✅ Approved | 2026-11-27 |
 | Phase 12 — Frontend | ✅ Approved | 2026-11-27 |
-| Phase 13 — Full-Stack Integration | 🟢 Complete (Awaiting Approval) | 2026-11-27 |
-| Phase 14 — Evaluation & Deployment | ⏳ Not Started | — |
+| Phase 13 — Full-Stack Integration | ✅ Approved | 2026-11-27 |
+| Phase 14 — Evaluation & Deployment | 🟢 Complete (Awaiting Final Review) | 2026-11-27 |
 
 ---
 
@@ -128,21 +128,23 @@
 
 ---
 
-## Current Implementation (Phase 13)
+## Current Implementation (Phase 14)
 
-- `workflow.py` now persists all completed graph artifacts (`ResearchPlan`, `ResearchSubquestion`, `SearchQuery`, `Source`, `SourceProviderRecord`, `Evidence`, `Claim`, `ClaimEvidence`, `Contradiction`, `CitationCheck`, and `Report`) to PostgreSQL.
-- `POST /api/v1/research` dispatches `run_research_workflow()` via `BackgroundTasks` with `build_default_graph_deps(settings)`.
-- Frontend `/research/[sessionId]` polls `GET /progress` every 2 seconds until terminal state (`completed`, `failed`, `cancelled`, `interrupted`), and `/history` surfaces real API errors with a retry button rather than falling back to mock data.
+- 30-question evaluation dataset (`evals/datasets/v1_questions.json`), deterministic metrics module (`evals/runner/metrics.py`), and CLI runner (`evals/runner/run_evals.py`).
+- Production hardening: `/docs`, `/redoc`, and `/openapi.json` disabled when `ENVIRONMENT=production` (`backend/app/main.py`).
+- Deployment & CI: `backend/Dockerfile`, `backend/railway.json`, `.github/workflows/ci.yml`, and finalized `README.md`.
 
 ---
 
 ## Tests Executed & Actual Results
 
-- Backend: `uv run ruff check app/ tests/ migrations/` → **All checks passed**; `uv run pytest tests/ -v --cov=app` → **80 passed** (including `tests/test_fullstack_integration.py`)
+- Backend: `uv run ruff check app/ tests/ migrations/` → **All checks passed**; `uv run pytest tests/ -v --cov=app` → **82 passed** (including `tests/test_evals_runner.py`)
+- Eval dataset validation: `uv run python ../evals/runner/run_evals.py --mode validate` → **30 questions validated**
 - Frontend: `npm run lint` and `npm run build` → **Passed**
+- **Note:** Live Railway/Vercel deployment and live `--mode live` Gemini evaluation runs have not been executed in this local session (require user hosting accounts & live API quota).
 
 ---
 
 ## Blockers / Pending User Action
 
-- None. **Awaiting user approval for Phase 13** before starting **Phase 14 — Evaluation, Hardening & Deployment**.
+- Push to GitHub and connect Railway (`backend/`) + Vercel (`frontend/`) when ready to go live.
